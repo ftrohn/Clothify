@@ -13,7 +13,7 @@ $title='Checkout — Clothify';require __DIR__.'/includes/header.php';
 <?php foreach(['recipient_name'=>'Nama penerima','recipient_phone'=>'Nomor telepon','shipping_address'=>'Alamat lengkap','city'=>'Kota','postal_code'=>'Kode pos'] as $key=>$label):?>
 <label class="form-label mt-3"><?=h($label)?></label>
 <?php if($key==='shipping_address'):?><textarea required class="form-control" name="<?=$key?>"></textarea>
-<?php else:?><input required class="form-control" name="<?=$key?>" value="<?=$key==='recipient_name'?h($u['name']):''?>"><?php endif;endforeach;?>
+<?php else:?><input required class="form-control" maxlength="<?=(["recipient_name"=>100,"recipient_phone"=>20,"city"=>80][$key]??12)?>" name="<?=$key?>" value="<?=$key==='recipient_name'?h($u['name']):''?>"><?php endif;endforeach;?>
 <label class="form-label mt-3">Provinsi / ongkir</label>
 <select required class="form-select" id="rate" name="shipping_rate_id"><option value="" data-cost="0">Pilih wilayah</option>
 <?php foreach($rates as $rate):?><option value="<?=$rate['id']?>" data-cost="<?=h($rate['shipping_cost'])?>"><?=h($rate['province'])?> — <?=money($rate['shipping_cost'])?></option><?php endforeach;?></select>
