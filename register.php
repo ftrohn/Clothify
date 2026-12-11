@@ -82,4 +82,4 @@ require __DIR__ . '/includes/header.php';
         <button class="btn btn-dark mt-4 w-100">Daftar</button>
     </form>
 </main>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/includes/footer.php'; ?>  
