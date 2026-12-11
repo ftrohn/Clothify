@@ -2,7 +2,19 @@
 require_once __DIR__ . '/../includes/functions.php';
 
 requireAdmin();
-$rows = db()->query("SELECT o.*,u.name customer,COALESCE((SELECT status FROM payments WHERE order_id=o.id ORDER BY id DESC LIMIT 1),'-') payment_status FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.id DESC")->fetchAll();
+$rows = db()->query(
+    "SELECT o.*, u.name AS customer,
+            COALESCE((
+                SELECT status
+                FROM payments
+                WHERE order_id = o.id
+                ORDER BY id DESC
+                LIMIT 1
+            ), '-') AS payment_status
+     FROM orders o
+     JOIN users u ON u.id = o.user_id
+     ORDER BY o.id DESC"
+)->fetchAll();
 
 $title = 'Pesanan — Admin';
 require __DIR__ . '/../includes/header.php';

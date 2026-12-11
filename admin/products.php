@@ -10,7 +10,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     go('/admin/products.php');
 }
 
-$rows = db()->query('SELECT p.*,c.name category,COALESCE(SUM(v.stock),0) stock FROM products p JOIN categories c ON c.id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.id GROUP BY p.id ORDER BY p.id DESC')->fetchAll();
+$rows = db()->query(
+    'SELECT p.*, c.name AS category, COALESCE(SUM(v.stock), 0) AS stock
+     FROM products p
+     JOIN categories c ON c.id = p.category_id
+     LEFT JOIN product_variants v ON v.product_id = p.id
+     GROUP BY p.id
+     ORDER BY p.id DESC'
+)->fetchAll();
 $title = 'Produk — Admin';
 require __DIR__ . '/../includes/header.php';
 ?>

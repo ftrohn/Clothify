@@ -47,7 +47,13 @@ function createOrder(int $userId, array $data): int
         $number = 'CL-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(5)));
         $expires = date('Y-m-d H:i:s', time() + 15 * 60);
 
-        $q = $db->prepare("INSERT INTO orders(user_id,shipping_rate_id,order_number,recipient_name,recipient_phone,shipping_address,city,province,postal_code,subtotal,shipping_cost,total,reservation_expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $q = $db->prepare(
+            "INSERT INTO orders (
+                user_id, shipping_rate_id, order_number, recipient_name, recipient_phone,
+                shipping_address, city, province, postal_code, subtotal, shipping_cost,
+                total, reservation_expires_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
         $q->execute([
             $userId,
             $rate['id'],
@@ -66,7 +72,12 @@ function createOrder(int $userId, array $data): int
         $orderId = (int)$db->lastInsertId();
 
         $deduct = $db->prepare('UPDATE product_variants SET stock=stock-? WHERE id=? AND stock>=?');
-        $insert = $db->prepare('INSERT INTO order_items(order_id,product_variant_id,product_name,size,color,quantity,unit_price,subtotal) VALUES(?,?,?,?,?,?,?,?)');
+        $insert = $db->prepare(
+            'INSERT INTO order_items (
+                order_id, product_variant_id, product_name, size, color,
+                quantity, unit_price, subtotal
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
 
         foreach ($lines as $line) {
             $deduct->execute([$line['quantity'], $line['id'], $line['quantity']]);
@@ -176,7 +187,13 @@ function applyPaymentStatus(int $paymentId, array $remote): void
     $db->beginTransaction();
 
     try {
-        $q = $db->prepare('SELECT p.*,o.total,o.status order_status FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.id=? FOR UPDATE');
+        $q = $db->prepare(
+            'SELECT p.*, o.total, o.status AS order_status
+             FROM payments p
+             JOIN orders o ON o.id = p.order_id
+             WHERE p.id = ?
+             FOR UPDATE'
+        );
         $q->execute([$paymentId]);
         $pay = $q->fetch();
         if (!$pay) {

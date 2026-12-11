@@ -2,7 +2,17 @@
 require_once __DIR__ . '/includes/functions.php';
 
 $u = requireCustomer();
-$q = db()->prepare('SELECT o.*,p.status payment_status FROM orders o LEFT JOIN payments p ON p.id=(SELECT MAX(id) FROM payments WHERE order_id=o.id) WHERE o.user_id=? ORDER BY o.id DESC');
+$q = db()->prepare(
+    'SELECT o.*, p.status AS payment_status
+     FROM orders o
+     LEFT JOIN payments p ON p.id = (
+         SELECT MAX(id)
+         FROM payments
+         WHERE order_id = o.id
+     )
+     WHERE o.user_id = ?
+     ORDER BY o.id DESC'
+);
 $q->execute([$u['id']]);
 $rows = $q->fetchAll();
 

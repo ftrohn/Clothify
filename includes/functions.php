@@ -150,7 +150,15 @@ function cartId(int $userId): int
  */
 function cartRows(int $userId): array
 {
-    $q = db()->prepare('SELECT ci.*,p.name,p.price,p.image,p.is_active,v.size,v.color,v.stock FROM cart_items ci JOIN carts c ON c.id=ci.cart_id JOIN product_variants v ON v.id=ci.product_variant_id JOIN products p ON p.id=v.product_id WHERE c.user_id=? ORDER BY ci.id');
+    $q = db()->prepare(
+        'SELECT ci.*, p.name, p.price, p.image, p.is_active, v.size, v.color, v.stock
+         FROM cart_items ci
+         JOIN carts c ON c.id = ci.cart_id
+         JOIN product_variants v ON v.id = ci.product_variant_id
+         JOIN products p ON p.id = v.product_id
+         WHERE c.user_id = ?
+         ORDER BY ci.id'
+    );
     $q->execute([$userId]);
     return $q->fetchAll();
 }
