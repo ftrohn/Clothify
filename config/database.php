@@ -2,6 +2,9 @@
 declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 if (is_file(__DIR__ . '/local.php')) require_once __DIR__ . '/local.php';
+/**
+ * Mengembalikan instance koneksi database PDO (singleton).
+ */
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
